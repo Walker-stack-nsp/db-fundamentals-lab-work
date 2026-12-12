@@ -13,7 +13,7 @@ public final class CsvReader {
     private static final int HEADER_INDEX = 0;
 
     public List<CsvRecord> read(String resourceName) {
-        List<List<String>> rows = new CsvParser(loadText(resourceName)).parse();
+        List<List<String>> rows = CsvParser.parse(loadText(resourceName));
         if (rows.isEmpty()) {
             throw new SeedDataException("Seed file is empty: " + resourceName);
         }

@@ -5,7 +5,8 @@ import java.util.List;
 
 /**
  * Notes in the seed data contain commas inside quoted fields, so a plain split on "," would shift
- * every column after them. This follows the CSV quoting rules instead.
+ * every column after them. This follows the CSV quoting rules instead. Each call to parse works on a
+ * fresh, private instance, so no parsing state is ever shared or reused.
  */
 public final class CsvParser {
 
@@ -20,11 +21,15 @@ public final class CsvParser {
     private final StringBuilder currentField = new StringBuilder();
     private int position;
 
-    public CsvParser(String text) {
+    private CsvParser(String text) {
         this.text = text;
     }
 
-    public List<List<String>> parse() {
+    public static List<List<String>> parse(String text) {
+        return new CsvParser(text).parseAllRecords();
+    }
+
+    private List<List<String>> parseAllRecords() {
         while (position < text.length()) {
             consumeNextCharacter();
         }
