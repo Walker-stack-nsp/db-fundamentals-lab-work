@@ -1,7 +1,6 @@
 package dao;
 
-import org.postgresql.util.PSQLException;
-import org.postgresql.util.ServerErrorMessage;
+import db.ConstraintNames;
 
 import java.sql.SQLException;
 import java.util.Optional;
@@ -18,21 +17,10 @@ public class DataAccessException extends RuntimeException {
 
     public DataAccessException(String message, SQLException cause) {
         super(message + ": " + cause.getMessage(), cause);
-        this.violatedConstraint = constraintNameOf(cause);
+        this.violatedConstraint = ConstraintNames.violatedBy(cause).orElse(null);
     }
 
     public Optional<String> violatedConstraint() {
         return Optional.ofNullable(violatedConstraint);
-    }
-
-    private static String constraintNameOf(SQLException cause) {
-        if (!(cause instanceof PSQLException postgresError)) {
-            return null;
-        }
-        ServerErrorMessage serverError = postgresError.getServerErrorMessage();
-        if (serverError == null) {
-            return null;
-        }
-        return serverError.getConstraint();
     }
 }

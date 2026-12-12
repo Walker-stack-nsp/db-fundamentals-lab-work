@@ -5,8 +5,6 @@ import notes.ProgressNoteStore;
 
 import java.io.IOException;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Savepoint;
 import java.util.ArrayList;
@@ -27,7 +25,6 @@ public final class SeedLoader {
     // The manager's log names this staff member, so the seed's changes are credited to them.
     private static final String SEED_ACTOR = "Centre manager";
     private static final String TUTOR_ALREADY_BOOKED = "23P01";
-    private static final String ANY_SESSION = "SELECT EXISTS (SELECT 1 FROM session)";
 
     private final ConnectionFactory connectionFactory;
     private final ProgressNoteStore noteStore;
@@ -43,7 +40,7 @@ public final class SeedLoader {
     public SeedReport load() {
         SeedData seedData = readSeedData();
         try (Connection connection = connectionFactory.openConnection()) {
-            if (alreadySeeded(connection)) {
+            if (new SeedRepository(connection).hasAnySession()) {
                 return SeedReport.skippedBecauseDataExists();
             }
             return loadInTransaction(connection, seedData);
@@ -67,18 +64,11 @@ public final class SeedLoader {
         return rows;
     }
 
-    private boolean alreadySeeded(Connection connection) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(ANY_SESSION);
-             ResultSet rows = statement.executeQuery()) {
-            return rows.next() && rows.getBoolean(1);
-        }
-    }
-
     private SeedReport loadInTransaction(Connection connection, SeedData seedData) throws SQLException {
         connection.setAutoCommit(false);
         SeedProgress progress;
         try {
-            progress = writeEverything(connection, seedData);
+            progress = writeEverything(connection, new SeedRepository(connection), seedData);
             connection.commit();
         } catch (SQLException | RuntimeException exception) {
             rollback(connection, exception);
@@ -87,23 +77,24 @@ public final class SeedLoader {
         return progress.toReport(writeNotes(progress.pendingNotes()));
     }
 
-    private SeedProgress writeEverything(Connection connection, SeedData seedData) throws SQLException {
-        ReferenceIds ids = referenceDataWriter.write(connection, seedData, SEED_ACTOR);
+    private SeedProgress writeEverything(Connection connection, SeedRepository repository, SeedData seedData)
+            throws SQLException {
+        ReferenceIds ids = referenceDataWriter.write(repository, seedData, SEED_ACTOR);
         SessionWriter sessionWriter = new SessionWriter(
                 new RateResolver(seedData.rateChanges()), ids, ids.staff(SEED_ACTOR), noteStore);
         SeedProgress progress = new SeedProgress();
         for (BookedSession booked : chainBuilder.build(seedData.sessionRows())) {
-            writeOrReject(connection, sessionWriter, booked, progress);
+            writeOrReject(connection, repository, sessionWriter, booked, progress);
         }
         return progress;
     }
 
     // A savepoint lets one refused session be undone without losing the sessions already written.
-    private void writeOrReject(Connection connection, SessionWriter sessionWriter, BookedSession booked,
-                               SeedProgress progress) throws SQLException {
+    private void writeOrReject(Connection connection, SeedRepository repository, SessionWriter sessionWriter,
+                               BookedSession booked, SeedProgress progress) throws SQLException {
         Savepoint beforeSession = connection.setSavepoint();
         try {
-            Optional<PendingNote> note = sessionWriter.write(connection, booked);
+            Optional<PendingNote> note = sessionWriter.write(repository, booked);
             connection.releaseSavepoint(beforeSession);
             progress.recordLoaded(note);
         } catch (SQLException exception) {

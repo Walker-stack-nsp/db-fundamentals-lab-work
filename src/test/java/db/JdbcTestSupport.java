@@ -1,17 +1,15 @@
 package db;
 
 import org.junit.jupiter.api.function.Executable;
-import org.postgresql.util.PSQLException;
-import org.postgresql.util.ServerErrorMessage;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public final class JdbcTestSupport {
@@ -40,10 +38,8 @@ public final class JdbcTestSupport {
     }
 
     public static void assertRejectedByConstraint(String expectedConstraint, Executable action) {
-        PSQLException rejection = assertThrows(PSQLException.class, action);
-        ServerErrorMessage serverError = rejection.getServerErrorMessage();
-        assertNotNull(serverError, rejection.getMessage());
-        assertEquals(expectedConstraint, serverError.getConstraint(), rejection.getMessage());
+        SQLException rejection = assertThrows(SQLException.class, action);
+        assertEquals(Optional.of(expectedConstraint), ConstraintNames.violatedBy(rejection), rejection.getMessage());
     }
 
     private static UUID readFirstId(Connection connection, String sql, Object... parameters)
