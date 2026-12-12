@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="SqlDialectMappings">
+    <file url="file://$PROJECT_DIR$/src/main/resources/db/queries/billing_statement.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/src/main/resources/db/queries/billing_totals.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/src/main/resources/db/queries/q1_completed_sessions_per_tutor.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/src/main/resources/db/queries/q2_revenue_by_subject.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/src/main/resources/db/queries/q3_students_slipping_on_attendance.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/src/main/resources/db/queries/q4_session_history.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/src/main/resources/db/queries/q5_rate_on_date.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/src/test/resources/db/broken-schema.sql" dialect="GenericSQL" />
+  </component>
+</project>
