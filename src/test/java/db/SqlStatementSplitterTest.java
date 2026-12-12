@@ -40,7 +40,8 @@ class SqlStatementSplitterTest {
 
         List<String> statements = splitter.split(script);
 
-        assertEquals(List.of("SELECT   1"), statements);
+        assertEquals(1, statements.size());
+        assertEquals("SELECT 1", withSingleSpaces(statements.get(0)));
     }
 
     @Test
@@ -53,5 +54,10 @@ class SqlStatementSplitterTest {
     @Test
     void rejectsUnterminatedDollarQuote() {
         assertThrows(DatabaseInitializationException.class, () -> splitter.split("SELECT $$ never closed;"));
+    }
+
+    // Comments are replaced by whitespace, so how many spaces remain is not part of the behaviour under test.
+    private String withSingleSpaces(String statement) {
+        return statement.replaceAll("\\s+", " ");
     }
 }
