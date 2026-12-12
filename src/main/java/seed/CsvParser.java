@@ -19,6 +19,7 @@ public final class CsvParser {
     private final List<List<String>> records = new ArrayList<>();
     private List<String> currentRecord = new ArrayList<>();
     private final StringBuilder currentField = new StringBuilder();
+    private boolean recordStarted;
     private int position;
 
     private CsvParser(String text) {
@@ -40,6 +41,9 @@ public final class CsvParser {
     private void consumeNextCharacter() {
         char character = text.charAt(position);
         position++;
+        if (character != LINE_FEED && character != CARRIAGE_RETURN) {
+            recordStarted = true;
+        }
         if (character == QUOTE) {
             consumeQuotedText();
         } else if (character == COMMA) {
@@ -76,10 +80,13 @@ public final class CsvParser {
         endField();
         records.add(currentRecord);
         currentRecord = new ArrayList<>();
+        recordStarted = false;
     }
 
+    // A last line with no newline after it is still a record, even when its only field is an empty
+    // quoted value (""), which leaves nothing in the field buffer to show that a record began.
     private void finishLastRecord() {
-        if (currentField.length() > 0 || !currentRecord.isEmpty()) {
+        if (recordStarted) {
             endRecord();
         }
     }

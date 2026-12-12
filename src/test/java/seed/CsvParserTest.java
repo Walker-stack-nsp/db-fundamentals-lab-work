@@ -36,4 +36,25 @@ class CsvParserTest {
     void rejectsAnUnterminatedQuotedField() {
         assertThrows(SeedDataException.class, () -> CsvParser.parse("id,note\n1,\"never closed"));
     }
+
+    @Test
+    void keepsALastQuotedFieldThatHasNoNewlineAfterIt() {
+        List<List<String>> records = CsvParser.parse("id,note\n1,\"last one, no newline\"");
+
+        assertEquals(List.of(List.of("id", "note"), List.of("1", "last one, no newline")), records);
+    }
+
+    @Test
+    void keepsALastRecordWhoseOnlyFieldIsAnEmptyQuotedValue() {
+        List<List<String>> records = CsvParser.parse("note\n\"\"");
+
+        assertEquals(List.of(List.of("note"), List.of("")), records);
+    }
+
+    @Test
+    void doesNotAddAnEmptyRecordForATrailingNewline() {
+        List<List<String>> records = CsvParser.parse("id,note\r\n1,\"done\"\r\n");
+
+        assertEquals(List.of(List.of("id", "note"), List.of("1", "done")), records);
+    }
 }
