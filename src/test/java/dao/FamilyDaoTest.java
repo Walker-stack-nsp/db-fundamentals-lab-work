@@ -98,6 +98,16 @@ class FamilyDaoTest {
     }
 
     @Test
+    void keepsRawDatabaseTextOutOfTheRefusalMessage() {
+        Family created = familyDao.create(osei());
+        studentDao.create(Student.unsaved("Abena Osei", null, null, created.id()));
+
+        DataAccessException refusal = assertThrows(DataAccessException.class, () -> familyDao.delete(created.id()));
+
+        assertEquals("Update failed: refused by rule fk_student_family", refusal.getMessage());
+    }
+
+    @Test
     void storesInputAsDataAndNeverRunsItAsSql() {
         Family created = familyDao.create(Family.unsaved(INJECTION_ATTEMPT, "0200000000", null, null));
 

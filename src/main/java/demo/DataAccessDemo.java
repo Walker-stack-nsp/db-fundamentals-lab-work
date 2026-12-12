@@ -12,6 +12,8 @@ import model.Student;
 
 import java.time.LocalDate;
 import java.util.UUID;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Runnable from plain Java: exercises create, read, update and delete for families and students against
@@ -19,6 +21,8 @@ import java.util.UUID;
  */
 public final class DataAccessDemo {
 
+    private static final Logger LOGGER = Logger.getLogger(DataAccessDemo.class.getName());
+    private static final int FAILURE_EXIT_CODE = 1;
     private static final String SCHEMA_SCRIPT = "db/schema.sql";
     private static final String APPLICATION_SCHEMA = "public";
     private static final String INJECTION_ATTEMPT = "Robert'); DROP TABLE student;--";
@@ -33,11 +37,18 @@ public final class DataAccessDemo {
         this.studentDao = new StudentDao(executor);
     }
 
+    // Any failure is logged with its cause and ends the demo with a failure exit code, so it never
+    // stops without saying why.
     public static void main(String[] args) {
-        ConnectionFactory connectionFactory =
-                new ConnectionFactory(DatabaseConfig.fromEnvironment(), APPLICATION_SCHEMA);
-        new DatabaseInitializer(connectionFactory, SCHEMA_SCRIPT).initialize();
-        new DataAccessDemo(new JdbcExecutor(connectionFactory)).run();
+        try {
+            ConnectionFactory connectionFactory =
+                    new ConnectionFactory(DatabaseConfig.fromEnvironment(), APPLICATION_SCHEMA);
+            new DatabaseInitializer(connectionFactory, SCHEMA_SCRIPT).initialize();
+            new DataAccessDemo(new JdbcExecutor(connectionFactory)).run();
+        } catch (RuntimeException failure) {
+            LOGGER.log(Level.SEVERE, "Data-access demo stopped: " + failure.getMessage(), failure);
+            System.exit(FAILURE_EXIT_CODE);
+        }
     }
 
     private void run() {
