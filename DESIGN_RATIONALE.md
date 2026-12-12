@@ -83,6 +83,7 @@ I compared three options:
 | Files in a document folder, referenced by `session.note_path` | Suits PDFs, keeps the database lean, one folder per session holds a group report and per-student notes | The database cannot see a moved or deleted file, and backups must include the folder |
 
 The third option fits best. The reference keeps notes tied to their session, and the folder can later move to cloud object storage without any change to the schema. In this lab the seed writes notes as plain text files (`progress-notes/<session id>/<student>.txt`); in production the same folders would hold PDFs. If the centre later wanted to search inside notes, I would revisit this, and PostgreSQL's `JSONB` and full-text search would then be a reasonable home.
+In the code, `notes/ProgressNoteStore` writes each note into its session's folder and refuses any folder outside the notes root, and `session.note_path` stores that folder; `BUILD_LOG.md`, increment 7, has the tests.
  
 ---
 

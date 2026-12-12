@@ -2,6 +2,10 @@ package db;
 
 import io.github.cdimascio.dotenv.Dotenv;
 
+/**
+ * Reads DB_URL, DB_USER and DB_PASSWORD from the project's .env file, as described in README.md;
+ * .env.example shows the expected format.
+ */
 public final class DatabaseConfig {
 
     private static final String URL_KEY = "DB_URL";

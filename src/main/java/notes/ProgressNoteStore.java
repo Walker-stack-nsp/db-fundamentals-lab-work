@@ -12,7 +12,8 @@ import java.util.UUID;
 /**
  * Progress notes live as files outside the database, one folder per session, and the session row stores
  * that folder (ambiguity log, items 18 and 19). The lab writes plain text; production could write PDFs
- * into the same folders without any change to the schema.
+ * into the same folders without any change to the schema. The recommendation and the alternatives
+ * considered are in DESIGN_RATIONALE.md, section 5.
  */
 public final class ProgressNoteStore {
 
