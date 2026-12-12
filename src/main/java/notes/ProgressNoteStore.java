@@ -23,9 +23,11 @@ public final class ProgressNoteStore {
     private static final char STORED_SEPARATOR = '/';
 
     private final Path root;
+    private final Path absoluteRoot;
 
     public ProgressNoteStore(Path root) {
         this.root = root;
+        this.absoluteRoot = root.toAbsolutePath().normalize();
     }
 
     // Stored with forward slashes so the same path works on Windows, macOS and Linux.
@@ -35,10 +37,21 @@ public final class ProgressNoteStore {
 
     // CREATE_NEW: a note that already exists is never silently overwritten.
     public void write(String folder, String studentName, String noteText) throws IOException {
-        Path sessionFolder = Path.of(folder);
+        Path sessionFolder = requireInsideRoot(folder);
         Files.createDirectories(sessionFolder);
         Files.writeString(sessionFolder.resolve(fileNameFor(studentName)), noteText, StandardCharsets.UTF_8,
                 StandardOpenOption.CREATE_NEW);
+    }
+
+    // The folder arrives as a string that has been stored in the database, so it is checked again here:
+    // a changed note_path such as "progress-notes/../../etc" must never let a note be written outside
+    // the notes root.
+    private Path requireInsideRoot(String folder) {
+        Path sessionFolder = Path.of(folder).toAbsolutePath().normalize();
+        if (!sessionFolder.startsWith(absoluteRoot)) {
+            throw new IllegalArgumentException("Note folder is outside the progress notes folder: " + folder);
+        }
+        return sessionFolder;
     }
 
     // The file name comes from data, so anything that could step outside the session folder, such as

@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -39,6 +40,15 @@ class ProgressNoteStoreTest {
         Path note = Path.of(folder, "abena-osei.txt");
         assertTrue(note.startsWith(notesRoot));
         assertEquals("Needs more practice reading aloud.", Files.readString(note, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void refusesAFolderOutsideTheNotesRoot() {
+        ProgressNoteStore store = new ProgressNoteStore(notesRoot.resolve("progress-notes"));
+        String escapingFolder = notesRoot.resolve("progress-notes/../elsewhere").toString();
+
+        assertThrows(IllegalArgumentException.class, () -> store.write(escapingFolder, "Abena Osei", "Note"));
+        assertFalse(Files.exists(notesRoot.resolve("elsewhere")));
     }
 
     @Test

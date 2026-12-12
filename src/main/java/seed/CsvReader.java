@@ -19,16 +19,18 @@ public final class CsvReader {
         }
         List<String> header = rows.get(HEADER_INDEX);
         List<CsvRecord> records = new ArrayList<>();
-        for (List<String> row : rows.subList(HEADER_INDEX + 1, rows.size())) {
-            records.add(toRecord(header, row, resourceName));
+        for (int index = HEADER_INDEX + 1; index < rows.size(); index++) {
+            records.add(toRecord(header, rows.get(index), index, resourceName));
         }
         return records;
     }
 
-    private CsvRecord toRecord(List<String> header, List<String> row, String resourceName) {
+    // The message names the file and the record's position but never its contents, because seed rows
+    // hold children's and guardians' personal details.
+    private CsvRecord toRecord(List<String> header, List<String> row, int recordNumber, String resourceName) {
         if (row.size() != header.size()) {
-            throw new SeedDataException("Row has " + row.size() + " fields but " + resourceName
-                    + " has " + header.size() + " columns: " + row);
+            throw new SeedDataException("Record " + recordNumber + " of " + resourceName + " has " + row.size()
+                    + " fields but the file has " + header.size() + " columns");
         }
         Map<String, String> valuesByColumn = new HashMap<>();
         for (int index = 0; index < header.size(); index++) {

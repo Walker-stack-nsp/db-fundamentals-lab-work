@@ -98,4 +98,6 @@ I added billing statements: the views `family_billing_statement` and `family_bil
 - A student's rate on a date with no session is taken from their previous session, so a rate change shows only from the next session.
 - A bill cannot be changed or deleted, so correcting one would need a separate correction record, which the brief does not cover.
 - The database initializer creates missing tables but does not change existing ones; schema changes to existing tables would need a migration tool such as Flyway.
+- The database password is read from `.env`, which Git ignores, and held as a plain string while the program runs, because JDBC's `DriverManager` takes it that way. It is never printed or logged. In production the credentials would come from a secret manager, such as HashiCorp Vault or the cloud provider's secret store, and a connection pool would hold them, so the application would not keep the password itself.
+- Seed data holds children's and guardians' personal details, so error messages name the file and record number but never repeat a row's contents. Note folders are checked to stay inside the notes root before anything is written, so a tampered `note_path` cannot place files elsewhere.
  
