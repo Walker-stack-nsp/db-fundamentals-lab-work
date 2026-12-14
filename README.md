@@ -6,7 +6,7 @@ The database and Java data-access layer for Bright Path Tutoring Centre, built f
 
 | Item | What it holds |
 |---|---|
-| `conceptual ERD revised (2).png`, `Logical ERD revised (2).png` | The conceptual and logical data models |
+| `conceptual ERD revised (2).png`, `Logical ERD revised (3).png` | The conceptual and logical data models |
 | `AMBIGUITY_LOG.md` | Everything the brief left unclear, the decision taken and why |
 | `DESIGN_RATIONALE.md` | Modelling and normalisation decisions, how group sessions fit without a rebuild, and where the progress notes belong |
 | `src/main/resources/db/schema.sql` | The PostgreSQL schema (DDL) |

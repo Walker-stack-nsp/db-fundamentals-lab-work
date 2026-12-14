@@ -3,11 +3,6 @@
 -- DatabaseInitializer runs this file on every start. A CREATE TABLE runs only when its
 -- table is missing; every other statement runs each time, so it must be safe to repeat
 -- (IF NOT EXISTS, CREATE OR REPLACE, or DROP ... IF EXISTS before CREATE).
---
--- Increment 1: reference tables. Increment 2: sessions and their version history.
--- Increment 3: attendance and billing. Increment 4: audit log.
--- Increment 5: rate changes audited by the database itself. Increment 6: seed-ready history order.
--- Increment 10: billing statements (the improvement beyond the brief).
 
 CREATE TABLE IF NOT EXISTS staff (
     id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
